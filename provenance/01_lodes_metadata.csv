@@ -1,0 +1,6 @@
+"work_state","kind","filename","url","sha256","bytes","raw_rows","al_resident_rows","al_resident_workers"
+"al","main","al_od_main_JT00_2023.csv.gz","https://lehd.ces.census.gov/data/lodes/LODES8/al/od/al_od_main_JT00_2023.csv.gz","e4ea4ca03f11980066133efb49aa75f16519378debdcfe3bd1357db66e3db380",10619733,1760919,1760919,1943936
+"fl","aux","fl_od_aux_JT00_2023.csv.gz","https://lehd.ces.census.gov/data/lodes/LODES8/fl/od/fl_od_aux_JT00_2023.csv.gz","4c1e9bd4081d6f923cea845512f30e0ba56ba01b8d5f7db24b93928f06363c55",1134544,126924,21099,21382
+"ga","aux","ga_od_aux_JT00_2023.csv.gz","https://lehd.ces.census.gov/data/lodes/LODES8/ga/od/ga_od_aux_JT00_2023.csv.gz","6912fca42563fbd137c00c63554f50846301c2c0b11d455da61e438212fa94da",1459575,182779,51598,54185
+"ms","aux","ms_od_aux_JT00_2023.csv.gz","https://lehd.ces.census.gov/data/lodes/LODES8/ms/od/ms_od_aux_JT00_2023.csv.gz","723974e598a3e54021963a5a72c796e0a2c44c47f2a769248759b17d99877cda",588549,78667,17012,17905
+"tn","aux","tn_od_aux_JT00_2023.csv.gz","https://lehd.ces.census.gov/data/lodes/LODES8/tn/od/tn_od_aux_JT00_2023.csv.gz","a3cfdd3caef5ab0cc0d3e189b61a0186a20cdb2db14295cf6d37e6cc2eb0d53f",1683188,225706,16857,16958

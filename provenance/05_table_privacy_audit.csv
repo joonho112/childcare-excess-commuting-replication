@@ -1,0 +1,6 @@
+"table","formats","all_cells_n_at_least_10","direct_identifier_fields","note"
+"T1","HTML; LaTeX",NA,FALSE,"Only aggregate sample descriptors"
+"T2","HTML; LaTeX",TRUE,FALSE,"Every displayed stratum N>=10"
+"T3","HTML; LaTeX",NA,FALSE,"Aggregate sensitivity scenarios"
+"T4","HTML; LaTeX",NA,FALSE,"Aggregate geographic sensitivity"
+"T5","HTML; LaTeX",NA,FALSE,"Aggregate fitted/assumed functions"

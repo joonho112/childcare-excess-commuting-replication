@@ -1,0 +1,42 @@
+Package: P03excessCommuting
+Title: Replication Package for "How Far Do Subsidized Families Travel to
+    Child Care? Excess Commuting in Alabama's Child Care Subsidy System"
+Version: 1.0.0
+Authors@R:
+    person("JoonHo", "Lee", email = "jlee296@ua.edu",
+           role = c("aut", "cre"),
+           comment = c(ORCID = "0009-0006-4019-8703"))
+Description: Code, documentation, and the paper's figures/tables for the P03
+    excess-commuting study. This is a research compendium, not an installable R
+    package: it is not built or loaded with library(). The DESCRIPTION exists to
+    declare the analysis dependencies in a machine-readable form. The confidential
+    input data are not distributed here (see DATA_ACCESS.md). Results were produced
+    under R 4.6.0; the exact captured session is in sessioninfo.txt.
+License: MIT + file LICENSE
+Encoding: UTF-8
+URL: https://github.com/joonho112/childcare-excess-commuting-replication
+Depends:
+    R (>= 4.1.0)
+Imports:
+    curl (>= 7.1.0),
+    data.table (>= 1.18.4),
+    digest (>= 0.6.39),
+    dplyr (>= 1.2.1),
+    future (>= 1.70.0),
+    future.apply (>= 1.20.2),
+    ggplot2 (>= 4.0.3),
+    gt (>= 1.3.0),
+    htmlwidgets (>= 1.6.4),
+    jsonlite (>= 2.0.0),
+    leaflet (>= 2.2.3),
+    lpSolve (>= 5.6.23),
+    patchwork (>= 1.3.2),
+    ragg (>= 1.5.2),
+    scales (>= 1.4.0),
+    sf (>= 1.1.1),
+    tigris (>= 2.2.1),
+    transport (>= 0.15.4)
+Suggests:
+    arrow (>= 24.0.0)
+SystemRequirements: OSRM routing engine (osrm-backend, tested with v26.7.3),
+    reachable at http://127.0.0.1:5001; see DATA_ACCESS.md.

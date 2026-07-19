@@ -1,0 +1,5 @@
+"facility_type","n_providers","licensed_day_capacity","observed_subsidy_dyads","n_observed_over_licensed","suppressed"
+"All subsidy-participating",1237,81055,38069,125,FALSE
+"Center",995,78967,36594,80,FALSE
+"Family Home",126,698,585,27,FALSE
+"Group Home",116,1390,890,18,FALSE

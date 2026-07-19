@@ -1,0 +1,121 @@
+# Methods in depth {#sec-methods}
+
+This chapter explains the four methodological cores — routing, the transportation
+linear program, the sensitivity analyses, and the decay fit — at the level of
+detail needed to follow the code. The full derivations are in the paper and its
+online supplement (Appendices C–H).
+
+## Routing {#sec-routing}
+
+All travel times are one-way car-routed times from a **local OSRM server** (v26.7.3,
+car profile, multi-level Dijkstra) on a frozen OpenStreetMap Alabama extract.
+Routing locally is a privacy requirement: `assert_local_osrm()` (in
+`R/fct_routing.R`) refuses any non-localhost endpoint, so no restricted coordinate
+is ever sent off the machine.
+
+Two matrices are routed in `01-4_route_commutes.R`:
+
+- **Observed trips** — each of the 38,069 exact home coordinates to its attended
+  provider (the long right tail is kept; nothing is winsorized).
+- **The candidate matrix** — every origin centroid (1,373 tracts + 3,356 block
+  groups) to every one of the 1,237 providers, filtered to pairs within a 165 km
+  Euclidean radius (110 km/h × 90 min), a screen proven to clip nothing within 90
+  minutes of routed time.
+
+Requests are issued in ≤ 100-location blocks (the OSRM table-service limit) and
+cached to disk with a graph-fingerprint key, so a long routing job is resumable
+and a mismatched cache is a hard error rather than a silent mix.
+
+## The transportation linear program {#sec-lp}
+
+The estimator is a **capacity-constrained transportation problem** in the
+excess-commuting tradition. Let $g$ index origins, $a$ age groups, and $j$
+providers, with routed cost $c_{gj}$, origin–age demand $d_{ga}$, licensed
+provider capacity $K_j$, and age-eligibility $E_{aj}\in\{0,1\}$. Minimize total
+travel
+
+$$
+\min_{x \ge 0}\ \sum_{g,a,j} c_{gj}\, x_{gaj}
+\quad\text{s.t.}\quad
+\sum_j x_{gaj} = d_{ga},\quad
+\sum_{g,a} x_{gaj} \le K_j,\quad
+x_{gaj} = 0 \text{ if } E_{aj}=0 .
+$$
+
+The mean of the optimal assignment is the constrained minimum travel $T_{\min}$;
+the observed mean is $T_{\text{obs}}$; and the **excess-commuting index** is
+
+$$
+T_{\text{ex}} = \frac{T_{\text{obs}} - T_{\min}}{T_{\text{obs}}} .
+$$
+
+The primary tract problem has 4,565 origin–age cells and 1,237 providers
+(≈ 5.6 million decision variables) and solves in about 140 s with `lpSolve`. The
+constraint matrix is totally unimodular, so the continuous optimum is integral
+(verified to 1e-7); age-ineligible or out-of-candidate arcs carry a big-M cost
+that is never used at the optimum. This yields **T_min = 5.40 min** and
+**T_ex = 59.80%**.
+
+::: {.callout-important}
+## Strata are independent marginal problems, by design
+Each stratum's excess (an age group, a region, a funding category) is a *separate*
+LP: that stratum's demand against the **full, fixed** 1,237-provider capacity. It
+is **not** a decomposition of the statewide optimum. A joint decomposition was
+implemented first and rejected — degenerate optima make the stratum shares depend
+on solver tie-breaking, which is not identified; the bootstrap exposed this when
+point estimates fell outside their own intervals. Reproducing the stratum numbers
+requires the independent-LP construction in `03-2`, not a split of the joint
+solution.
+:::
+
+## Work-corridor sensitivity {#sec-corridor}
+
+The home-only anchor is the main critique of excess commuting: families may pass
+providers on the way to work. `03-3_solve_lp_dual_anchor.R` tests this. For each
+home tract it builds a **worker-weighted workplace centroid** $W_g$ from 2023
+LODES flows, then defines a corridor-detour cost
+
+$$
+q_{gj} = \frac{\lVert H_g - P_j\rVert + \lVert P_j - W_g\rVert - \lVert H_g - W_g\rVert}{v},
+\qquad v = 50\ \text{km/h}.
+$$
+
+At tolerance $\tau\in\{5,10,15\}$ min, any provider with $q_{gj}\le\tau$ is priced
+at the smaller of its home-routed cost and its detour cost. Because pricing
+corridor providers as nearly free changes *both* the observed and the minimum
+cost, the anchors are compared in **absolute minutes**, not in the normalized
+index (which inflates to ~85% as a denominator artifact). Absolute excess stays
+**7.4–8.2 minutes** across tolerances — the home-anchor result survives.
+
+## Scale sensitivity (MAUP) {#sec-maup}
+
+`03-4_solve_lp_maup.R` re-solves the LP at block-group origins (9,215 origin–age
+cells, ≈ 11.4 million variables). Intrazonal assignments keep the
+centroid-to-provider routed time (they are never zeroed, which would give the
+finer grain a mechanical advantage). The index moves only **−0.54 pp** from tract
+to block group.
+
+## Bootstrap inference {#sec-bootstrap}
+
+`03-5_bootstrap_excess_commuting.R` puts a confidence interval on the index by
+resampling dyads and **re-solving the full LP, plus all 21 stratum LPs, in each of
+B = 1,000 replicates** (seed 20260715, `future.seed` set for parallel-safe
+streams). Supply, capacity, eligibility, and costs are held fixed, so the
+intervals capture demand-resampling uncertainty. The replicate solves use
+`transport::shortsimplex` on the capacity-balanced problem (a zero-cost dummy
+origin absorbs slack), which agrees with `lpSolve` to $|\Delta T_{\min}| = 8\times10^{-15}$.
+The statewide **95% percentile CI is 59.18–60.14%**.
+
+## Opportunity-adjusted decay {#sec-decay}
+
+`04-1_fit_decay.R` fits how revealed use declines with travel time, adjusting for
+*opportunity*: in each 5-minute bin $b$, utilization $u_b = n_b / e_b$, where $e_b$
+is the demand-weighted count of age-eligible participating-provider opportunities
+at that time separation. It fits a **Poisson regression with a $\log e_b$ offset**
+under three mean functions — exponential $A e^{-\lambda t}$, power $A(t+1)^{-\alpha}$,
+and Gaussian $A e^{-\beta t^2}$ — compared by AIC, with standard errors scaled by
+the Pearson overdispersion. The exponential wins, giving weight $w(t)=e^{-\lambda t}$
+with a **6.5-minute half-life**. `04-2` compares this fitted decay to three imposed
+conventions (a Luo–Qi step, a hard 15-minute cutoff, and a Davis $\beta=4$ curve)
+and exports the fitted weights (`outputs/decay_params.csv`) for reuse as
+accessibility weights.

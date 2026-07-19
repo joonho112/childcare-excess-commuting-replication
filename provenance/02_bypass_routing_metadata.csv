@@ -1,0 +1,13 @@
+"field","value"
+"shortlist_k",40
+"max_origins_per_request",60
+"requests",3401
+"cache_hits",3401
+"retries",0
+"routing_seconds",6.804
+"attended_wins_shortlist",4772
+"attended_in_shortlist",29807
+"attended_wins_outside_shortlist",3
+"winner_rank_over_20",105
+"spotcheck_n",10
+"spotcheck_max_abs_diff_min",0

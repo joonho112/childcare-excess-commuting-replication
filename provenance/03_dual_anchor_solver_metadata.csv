@@ -1,0 +1,4 @@
+"tau_min","engine","status","solve_seconds","positive_allocations","big_m_assigned","integral_solution"
+5,"lpSolve::lp.transport/lp_solve",0,175.48,5007,0,TRUE
+10,"lpSolve::lp.transport/lp_solve",0,173.528,5011,0,TRUE
+15,"lpSolve::lp.transport/lp_solve",0,172.901,5012,0,TRUE

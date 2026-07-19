@@ -1,0 +1,62 @@
+# Overview {#sec-overview}
+
+## The question
+
+Families who receive child-care subsidies often use a provider that is not the
+nearest one available to them. Administrative data record *where* they go but only
+partially record *why*. Rather than trying to explain each choice, this paper
+measures the **gap between observed and minimum-possible travel**: given the fixed
+geography of homes and participating providers, and the providers' licensed
+capacity and age eligibility, what is the least average travel that could serve
+the observed families — and how much farther do they actually go?
+
+This is the **excess-commuting** framework, transplanted from the journey-to-work
+literature [@white1988; @small1992] to the journey to child care. It was first
+applied to subsidized child care by @hu2024 in Florida; this paper replicates and
+extends that design in Alabama with routed travel times, capacity constraints,
+bootstrap uncertainty, and a scale-sensitivity (MAUP) test.
+
+## What the data are
+
+Restricted statewide DHR administrative records yield **38,069 geocoded
+child–provider dyads** (from 41,101 canonical records, keeping those with
+complete coordinates inside Alabama). The destination set is **1,237
+participating licensed providers** with **81,055 licensed day slots**. Every
+observed trip and every counterfactual origin–provider pair is routed on a fixed
+local OpenStreetMap network via OSRM.
+
+## What the paper finds
+
+![The three-beat storyline of the paper: observed versus minimum travel, who bears the excess, and how revealed use decays with distance.](assets/graphical_abstract.png){#fig-abstract width=90%}
+
+- **Observed travel far exceeds the constrained minimum.** Observed one-way
+  travel averages **13.43 minutes** against a **5.40-minute** capacity-constrained
+  minimum — an excess of **8.03 minutes**, or **59.80%** of observed time (95%
+  bootstrap CI **59.18–60.14%**). Only **12.2%** of observed trips stay within the
+  home census tract, versus **49.1%** under the minimum.
+
+- **The result is robust.** Pricing providers near work corridors as nearly free
+  leaves absolute excess essentially unchanged (**7.4–8.2 minutes** across
+  corridor tolerances). Moving from census-tract to block-group origins changes
+  the index by only **0.54 percentage points**.
+
+- **Who bears it varies.** Infants face the longest observed travel and the
+  highest stratum excess share (**65.30%**). Realized excess is **higher in
+  Birmingham (70.41%)** than in the rural Black Belt (**54.83%**) — the opposite
+  of a simple rural-burden expectation, because urban families have a low
+  achievable floor they do not realize.
+
+- **Revealed use decays fast.** Subsidy use declines roughly exponentially with
+  travel time, with a **6.5-minute half-life**; **29.7%** of trips exceed the
+  15-minute boundary common in accessibility work. The fitted decay weights are
+  exported for reuse.
+
+## What the paper does *not* claim
+
+The minimum is a **lower bound and a diagnostic**, not a prescription. It ignores
+vacancies, price, hours, quality, siblings, and continuity of care, and it is not
+a reassignment that would improve family welfare. Excess commuting is offered as a
+robust measure of *unrealized proximity* in a subsidy system — a lens on the gap
+between where care is and where families reach it.
+
+The rest of this guide shows exactly how each of these numbers is produced.

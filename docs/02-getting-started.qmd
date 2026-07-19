@@ -1,0 +1,99 @@
+# Getting started {#sec-getting-started}
+
+## Requirements
+
+- **R ≥ 4.1** (the pipeline uses the base pipe `|>`). All published results were
+  produced under **R 4.6.0**; the exact captured session is in
+  [`sessioninfo.txt`](https://github.com/joonho112/childcare-excess-commuting-replication/blob/main/sessioninfo.txt).
+- **CRAN packages** for the analysis and exhibits: `sf`, `dplyr`, `data.table`,
+  `tigris`, `lpSolve`, `transport`, `future`, `future.apply`, `curl`, `jsonlite`,
+  `digest`, `ggplot2`, `patchwork`, `scales`, `leaflet`, `htmlwidgets`, `ragg`,
+  `gt` (and optionally `arrow`). Versions are pinned in
+  [`DESCRIPTION`](https://github.com/joonho112/childcare-excess-commuting-replication/blob/main/DESCRIPTION).
+- **A local OSRM routing server** (only to *re-run* the routing step): the
+  `osrm-backend` toolchain, reachable at `http://127.0.0.1:5001`. See @sec-data.
+- **The data** (only to reproduce): confidential DHR records and public inputs,
+  obtained separately. See @sec-data. You need none of this just to read the code
+  and inspect the shipped results.
+
+Check your environment in one step from the repository root:
+
+```r
+source("00_setup.R")   # checks R version, loads R/ helpers, reports packages + data status
+```
+
+`00_setup.R` never fails on missing data — it prints how many of the source assets
+are present so you know what you can and cannot run.
+
+## The two roots
+
+Paths resolve through two roots, both set in `R/fct_io.R`:
+
+- **`P03_CODEBASE_ROOT`** — this repository. Holds the code and the shipped
+  `outputs/`. Defaults to the working directory; **run scripts from the repo
+  root**, or set `P03_REPO_ROOT`.
+- **`P03_DATA_ROOT`** — where you assemble the (unshipped) source inputs. Defaults
+  to `data/source/` inside the repo; override with the `P03_DATA_ROOT` environment
+  variable. It need not exist for the code to load.
+
+This separation is what lets the package load and be audited with no data present:
+a script that actually opens a restricted file fails with a message pointing you
+to `DATA_ACCESS.md`, rather than a cryptic connection error.
+
+## Repository layout
+
+```
+childcare-excess-commuting-replication/
+├── README.md                  # start here
+├── DATA_ACCESS.md             # how to obtain the data + the object/column contract
+├── LICENSE  CITATION.cff  DESCRIPTION  sessioninfo.txt
+├── 00_setup.R                 # environment check + helper loader
+├── R/                         # 5 shared function files (paths, privacy, routing, decay, viz)
+├── scripts/                   # the 19-step analytic pipeline (00-2 … 06-2) + _run_order.md
+├── exhibits/                  # 10 builders for the paper's figures/tables (00_common + 01–09)
+├── data/                      # git-ignored; only data/README.md is tracked (the contract)
+├── outputs/                   # SHIPPED results
+│   ├── figures/               #   fig1–6, graphical abstract, OSM figures
+│   ├── tables/                #   T1–T5 (.tex/.html/.csv) + aggregate analysis CSVs
+│   ├── key_numbers.csv        #   147 headline numbers (the single source of truth)
+│   └── decay_params.csv       #   41 fitted decay parameters
+├── provenance/                # 19 metadata CSVs (source manifest, solver/routing logs, privacy audits)
+├── verification/              # reproduction-map.csv + verify_reproduction.R + expected/ anchors
+└── docs/                      # this guide (Quarto → GitHub Pages)
+```
+
+## Quick start: read and check (no data)
+
+From the repository root:
+
+```r
+# 1. See the environment status
+source("00_setup.R")
+
+# 2. Read a headline number and where it comes from
+kn <- read.csv("outputs/key_numbers.csv")
+subset(kn, key %in% c("Tex_overall", "T_min_home", "commute_min_mean"))
+
+# 3. Confirm the shipped results match the frozen reference
+```
+
+```bash
+Rscript verification/verify_reproduction.R
+```
+
+The verification script reads only shipped files and prints, for every headline
+number, the registry value beside the paper's wording — then confirms every
+figure, table, and builder is present. This is the fastest way to convince
+yourself the package is internally consistent before you invest in obtaining data.
+
+## Quick start: reproduce (with data)
+
+Once the inputs are in place (@sec-data):
+
+```r
+Sys.setenv(P03_DATA_ROOT = "/secure/volume/p03-data")
+source("00_setup.R")                 # should now report all source assets present
+```
+
+then run `scripts/` in order and rebuild the exhibits. @sec-pipeline walks the
+pipeline step by step; @sec-exhibits covers the figures and tables.

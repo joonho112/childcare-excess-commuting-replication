@@ -1,0 +1,38 @@
+# =============================================================================
+# .gitignore -- P03 excess-commuting replication package
+# =============================================================================
+# The package ships CODE + the paper's FIGURES/TABLES + AGGREGATE result CSVs
+# + PROVENANCE metadata. It never ships DATA: the confidential DHR + commercial
+# inputs and every derived, row-level analytic object live under data/ and are
+# excluded in full. Only the data contract (data/README.md) is tracked.
+
+# --- Confidential / source & regenerated data -- NEVER commit ---------------
+/data/*
+!/data/README.md
+
+# --- Interactive provider-point map -- regenerable; embeds exact provider
+#     coordinates. Never commit; only the static, aggregate figures ship.
+/outputs/maps/
+
+# --- R session / history ----------------------------------------------------
+.Rhistory
+.Rapp.history
+.RData
+.Ruserdata
+.Rproj.user/
+*_cache/
+
+# --- Stray plotting device --------------------------------------------------
+Rplots.pdf
+
+# --- Quarto render artifacts (the docs/ site is built by CI) ----------------
+/docs/_book/
+/docs/_freeze/
+/docs/.quarto/
+/docs/site_libs/
+
+# --- OS / editor cruft ------------------------------------------------------
+.DS_Store
+Thumbs.db
+*~
+.Rproj.user

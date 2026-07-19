@@ -1,0 +1,3 @@
+"dataset","n","n_routed","mean_min","median_min","p90_min","p95_min","p99_min","max_min"
+"P03 statewide observed",38069,38069,13.425076396368,10.035,26.1953333333333,33.467,57.7909333333333,221.781666666667
+"Legacy Tuscaloosa comparison",1323,1323,12.1672335600907,10,21.67,28.48,48.8532,93.34

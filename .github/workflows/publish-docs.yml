@@ -1,0 +1,46 @@
+# Render the Quarto replication guide (docs/) to GitHub Pages.
+#
+# The guide is a reading/reproduction walkthrough with code shown but not
+# executed (execute.eval: false in docs/_quarto.yml) and figures embedded as
+# static images, so rendering needs only Quarto -- no R packages, and no data.
+name: publish-docs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - "outputs/figures/**"
+      - ".github/workflows/publish-docs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: quarto-dev/quarto-actions/setup@v2
+      - name: Render book
+        run: quarto render docs
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs/_book
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

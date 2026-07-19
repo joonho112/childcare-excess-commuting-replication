@@ -1,0 +1,13 @@
+"check","figure_value","key","key_value","absolute_difference","passed"
+"overall_Tex",0.59798699184086,"Tex_overall",0.59798699184086,3.33066907387547e-16,TRUE
+"overall_Tex_ci_low",0.591805018242221,"Tex_overall_ci_low",0.591805018242221,3.33066907387547e-16,TRUE
+"overall_Tex_ci_high",0.601446997238039,"Tex_overall_ci_high",0.601446997238039,4.44089209850063e-16,TRUE
+"observed_mean",13.425076396368,"commute_min_mean",13.425076396368,1.77635683940025e-15,TRUE
+"bypass_mean",8.62748299141033,"bypass_mean_min",8.62748299141033,1.77635683940025e-15,TRUE
+"bypass_gt5",55.0053849588904,"pct_bypass_gt_5",55.0053849588904,3.5527136788005e-14,TRUE
+"dual_tau10_Tex",0.850469628899993,"Tex_dual_anchor_tau10",0.850469628899993,4.44089209850063e-16,TRUE
+"dual_tau10_Tmin",1.34204890278597,"T_min_dual_anchor_tau10",1.34204890278597,1.99840144432528e-15,TRUE
+"block_group_Tex",0.59258085031434,"Tex_block_group",0.59258085031434,1.11022302462516e-16,TRUE
+"decay_half_life",6.52683941733317,"decay_half_life_overall",6.52683941733317,2.66453525910038e-15,TRUE
+"region_Birmingham_Tex",0.704126882077282,"Tex_region_birmingham",0.704126882077282,2.22044604925031e-16,TRUE
+"region_Opelika_Tex",0.493842508120528,"Tex_region_opelika",0.493842508120528,0,TRUE

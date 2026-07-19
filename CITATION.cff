@@ -1,0 +1,40 @@
+cff-version: 1.2.0
+message: >-
+  If you use this replication package, please cite the paper (preferred-citation
+  below). Cite the original data providers as described in DATA_ACCESS.md.
+title: >-
+  Replication package: How far do subsidized families travel to child care?
+  Excess commuting in Alabama's child care subsidy system
+type: software
+authors:
+  - given-names: JoonHo
+    family-names: Lee
+    email: jlee296@ua.edu
+    affiliation: The University of Alabama
+    orcid: 'https://orcid.org/0009-0006-4019-8703'
+repository-code: 'https://github.com/joonho112/childcare-excess-commuting-replication'
+url: 'https://joonho112.github.io/childcare-excess-commuting-replication/'
+keywords:
+  - child care
+  - excess commuting
+  - spatial mismatch
+  - accessibility
+  - travel time
+  - subsidies
+license: MIT
+# TODO(author): add version/date-released when you tag a release.
+preferred-citation:
+  type: article
+  title: >-
+    How far do subsidized families travel to child care? Excess commuting in
+    Alabama's child care subsidy system
+  authors:
+    - given-names: JoonHo
+      family-names: Lee
+      email: jlee296@ua.edu
+      affiliation: The University of Alabama
+      orcid: 'https://orcid.org/0009-0006-4019-8703'
+  year: 2026
+  journal: arXiv preprint
+  notes: 'arXiv preprint (identifier forthcoming).'
+  # TODO(author): add the arXiv identifier / DOI once posted.

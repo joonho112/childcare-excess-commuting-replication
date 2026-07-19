@@ -1,0 +1,17 @@
+/*-- scss:defaults --*/
+
+// University of Alabama crimson, used sparingly for links and section accents
+// so the guide reads as one artifact family with the README badges.
+$primary:    #9E1B32;
+$link-color: #9E1B32;
+
+/*-- scss:rules --*/
+
+pre.sourceCode {
+  font-size: 0.9em;
+}
+
+// Callout tint for the recurring "reproduce vs. understand" and caveat notes.
+.callout {
+  border-left-width: 4px;
+}

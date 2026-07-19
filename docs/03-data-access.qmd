@@ -1,0 +1,81 @@
+# Data access {#sec-data}
+
+This chapter summarizes what data the pipeline needs and how to obtain it. The
+authoritative version — with the exact filenames, the object/column contracts,
+and the checksums — is
+[`DATA_ACCESS.md`](https://github.com/joonho112/childcare-excess-commuting-replication/blob/main/DATA_ACCESS.md).
+
+## Nothing data ships here
+
+This package contains **no data**. The confidential inputs cannot be
+redistributed, and the public inputs are left to be downloaded so the repository
+stays small and never pins a stale copy. What ships is the code, the paper's
+figures and tables, and the result registries.
+
+If you only want to read and check the analysis, you need none of this: the
+shipped `outputs/` and `verification/` are self-contained.
+
+## The inputs, by type
+
+**Restricted — Alabama DHR administrative records.** Statewide child-care
+licensing and subsidy records: child-level subsidy data (age, home address, the
+program used), the licensed/exempt provider registry (capacity, ages served,
+hours, QRIS rating), and quarterly licensing surveys. These were obtained under a
+one-way Data Transfer and Use Agreement between DHR and The University of Alabama
+(**Agreement A24-0563**) and are **privileged and confidential pursuant to Ala.
+Code § 38-2-6**. The authors cannot share them. A researcher seeking to reproduce
+the analysis must establish their **own** agreement with the Alabama Department of
+Human Resources.
+
+**Restricted — commercial geocoding.** Home and provider addresses were geocoded
+with a licensed commercial product (Melissa). The geocodes are embedded in the
+DHR-derived objects and are not redistributable.
+
+**Public — downloaded, not vendored.**
+
+- **LEHD LODES8 (2023)** workplace-commuting flows, for the work-corridor
+  sensitivity. `scripts/01-5_prepare_lodes_master.R` downloads them from the
+  Census LEHD server; each file's SHA-256 is logged to `provenance/`.
+- **Census TIGER/Line 2020** tract and block-group boundaries, fetched via the
+  `tigris` package and cached under `data/interim/`.
+- **OpenStreetMap Alabama extract**, from which you build a local OSRM routing
+  graph (see below). Routed times depend on the OSM/OSRM vintage, so a different
+  extract shifts absolute minutes slightly.
+
+## Where the pipeline looks
+
+Assemble the inputs under `P03_DATA_ROOT` in this layout (see `data/README.md`
+for the full contract):
+
+```
+$P03_DATA_ROOT/
+├── restricted/     # DHR objects + the legacy validation set (confidential)
+├── curated/        # 01_supply_providers.rds  (geocoded provider layer)
+└── osrm/           # alabama-latest.osm.pbf + the built .osrm graph
+```
+
+Then point the pipeline at it:
+
+```r
+Sys.setenv(P03_DATA_ROOT = "/secure/volume/p03-data")
+source("00_setup.R")   # reports how many of the 11 source assets are present
+```
+
+## The routing engine
+
+All routed travel times come from a **local** OSRM server, so no restricted
+coordinate ever leaves your machine (`assert_local_osrm()` refuses any
+non-localhost endpoint). Build and serve the graph from your `.osm.pbf` with the
+standard `osrm-backend` toolchain (tested with OSRM v26.7.3, car profile,
+multi-level Dijkstra); `DATA_ACCESS.md` gives a ready-to-run Docker recipe.
+
+## The object contract, in brief
+
+The scripts validate their inputs and stop on a missing field. The canonical
+dyad object `restricted/linked_clients_programs.rds` must provide, per
+child–provider dyad: home coordinates (`hh_latitude`, `hh_longitude`), provider
+coordinates (`latitude`, `longitude`), `child_age`, `funding_type`, provider and
+facility identifiers, facility type and QRIS tier, weekly copay, county/region,
+and source census-tract fields. The pipeline expects **41,101** canonical dyads,
+retaining **38,069** after the coordinate/boundary gate in Step 1.1. The full
+column list for every required object is in `DATA_ACCESS.md` §8.

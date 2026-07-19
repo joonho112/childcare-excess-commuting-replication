@@ -1,0 +1,105 @@
+# Reproducing the exhibits {#sec-exhibits}
+
+The paper's figures and tables are built by the **10 scripts in `exhibits/`**,
+separately from the analytic pipeline. They read the analytic objects that the
+pipeline writes to `data/analytic/`, and they **assert every plotted value against
+`outputs/key_numbers.csv`** (tolerance 1e-9) before saving — so an exhibit cannot
+silently drift from the registry.
+
+## How to rebuild them
+
+Each builder sources `exhibits/00_common.R` (shared theme, palette, and the
+registry loader) and runs from the repository root:
+
+```bash
+Rscript exhibits/01_fig1_setting.R          # Figure 1
+Rscript exhibits/02_fig2_distribution.R     # Figure 2
+Rscript exhibits/03_fig3_robustness.R       # Figure 3
+Rscript exhibits/04_fig4_excess.R           # Figure 4
+Rscript exhibits/05_fig5_regions.R          # Figure 5
+Rscript exhibits/06_fig6_decay.R            # Figure 6
+Rscript exhibits/07_osm_figures.R           # OSM Figures E.1, G.1
+Rscript exhibits/08_graphical_abstract.R    # graphical abstract
+Rscript exhibits/09_referee_sensitivities.R # reconciled-capacity + paired contrasts
+```
+
+Output lands in `outputs/figures/` (vector PDF + 600-dpi PNG; the two OSM
+appendix figures are PDF only) and, for the
+tables, `outputs/tables/`. The shipped copies in `outputs/` are exactly these
+files; regenerating them reproduces the PNGs byte-for-byte (PDFs match except for
+their embedded creation timestamp).
+
+::: {.callout-note}
+The exhibit builders need the analytic objects in `data/analytic/`, which the
+pipeline (@sec-pipeline) produces from the data. Without the data you cannot
+*rebuild* the figures — but the built figures ship in `outputs/figures/`, and
+`outputs/key_numbers.csv` holds every value they plot.
+:::
+
+## The six main figures
+
+### Figure 1 — Study setting
+
+![](assets/fig1_setting.png){width=95%}
+
+Participating providers (public business locations, no child data), the nine DHR
+service regions, and the 23-county Black Belt; alongside retained children and
+licensed day capacity by region. Built by `01_fig1_setting.R`.
+
+### Figure 2 — Observed travel-time distribution
+
+![](assets/fig2_distribution.png){width=95%}
+
+The observed one-way travel-time histogram (2-minute bins, small cells
+suppressed) and the exceedance curve with the 15/20/30-minute thresholds. Built
+by `02_fig2_distribution.R`.
+
+### Figure 3 — Robustness
+
+![](assets/fig3_robustness.png){width=95%}
+
+The two main threats to the estimate, side by side: the home-only anchor versus
+LODES work-corridor tolerances, and census-tract versus block-group origins.
+Absolute excess holds at 7.4–8.2 minutes. Built by `03_fig3_robustness.R`.
+
+### Figure 4 — Excess by stratum
+
+![](assets/fig4_excess.png){width=95%}
+
+Observed versus minimum travel (dumbbells) and the normalized index with 95%
+bootstrap intervals, for age, area, and funding strata (each an independent
+marginal LP). Built by `04_fig4_excess.R`.
+
+### Figure 5 — Regional geography
+
+![](assets/fig5_regions.png){width=95%}
+
+A binned choropleth of the home-region excess index and the ranked region
+estimates with bootstrap intervals. Birmingham is highest, not the rural Black
+Belt. Built by `05_fig5_regions.R`.
+
+### Figure 6 — Opportunity-adjusted decay
+
+![](assets/fig6_decay.png){width=95%}
+
+Utilization per eligible opportunity with fitted exponential curves by age, and
+the fitted weight against three imposed accessibility conventions. Built by
+`06_fig6_decay.R`.
+
+## The tables
+
+`scripts/05-2_make_tables.R` builds the publication tables as `.tex`, `.html`, and
+machine-readable `.csv`. The codebase table numbers map to the paper's tables by
+content (the T-numbers deliberately differ from the paper's table numbers):
+
+| Paper | Content | Artifact |
+|---|---|---|
+| Table 1 | analytic universe, supply, observed travel | `outputs/tables/T1.*` |
+| Table 2 | statewide excess and robustness | `outputs/tables/T3.*` + `T4.*` + `09_referee_sensitivities.csv` |
+| Table 3 | stratified excess with bootstrap CIs | `outputs/tables/T2.*` |
+| OSM (decay) | functional forms and weights | `outputs/tables/T5.*` |
+
+The reconciled-capacity row of Table 2 and the paired-difference bootstrap
+contrasts (OSM Table E.2) are produced by `exhibits/09_referee_sensitivities.R`,
+which re-solves the primary LP and checks `T_min` against the frozen value to
+1e-9 before reporting.

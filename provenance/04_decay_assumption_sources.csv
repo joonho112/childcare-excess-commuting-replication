@@ -1,0 +1,5 @@
+"specification","formula","source","source_url_or_path"
+"Empirical exponential","exp(-0.106199514993*t)","P03 opportunity-adjusted revealed-use fit","data/analytic/04_decay_fits.rds"
+"Luo-Qi-style step (P01 15-min)","1 if t<=5; 0.68 if 5<t<=10; 0.22 if 10<t<=15; 0 otherwise","P01 implementation of Luo-Qi-style three-zone E2SFCA","../codebase-P01/scripts/02-3_compute_e2sfca.R"
+"Davis beta=4 (20-min)","exp(-t^4/1000) if t<=20; 0 otherwise","Davis, Lee & Sojourner IZA DP 11396 technical appendix, pp. 15-16","https://docs.iza.org/dp11396.pdf"
+"Hard cutoff (15-min)","1 if t<=15; 0 otherwise","Conventional unweighted 2SFCA sensitivity","scripts/04-2_compare_export_decay.R"

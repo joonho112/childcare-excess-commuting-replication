@@ -1,0 +1,84 @@
+# Reproducibility {#sec-reproducibility}
+
+This package is built to be **checked, not trusted**. This chapter records exactly
+what reproduces, how it is guaranteed, and where the one honest seam is.
+
+## One seed, one source of truth
+
+Every randomized procedure uses the single global seed `P03_SEED = 20260715`
+(defined in `R/fct_commute.R`). The only randomized step is the bootstrap (3.5),
+which also sets `future.seed` for parallel-safe streams.
+
+Every headline number the paper reports is appended exactly once to
+`outputs/key_numbers.csv`, and every fitted decay parameter to
+`outputs/decay_params.csv`. These two files are the **single source of truth
+(SSOT)**. Three independent layers keep everything consistent with them:
+
+1. **In-pipeline gates.** Each script `stopifnot()`s its structural invariants —
+   the 38,069-dyad count, `T_min ≤ T_obs`, integral LP assignments, every
+   bootstrap replicate's index in $[0,1]$, small cells suppressed at $n < 10$.
+2. **Exhibit reconciliation.** Every figure and table builder reads a value back
+   from the SSOT and asserts the plotted number against it to a tolerance of
+   **1e-9** before writing (`assert_equal()` in `exhibits/00_common.R`).
+3. **The reproduction map.** `verification/reproduction-map.csv` links each paper
+   claim to its script and SSOT key, and `verification/verify_reproduction.R`
+   confirms the shipped registries match the frozen copies in
+   `verification/expected/` and that every mapped number and exhibit is present.
+
+## Verifying without data
+
+Any reader can run the top-level integrity check — it reads only shipped files:
+
+```bash
+Rscript verification/verify_reproduction.R
+```
+
+It reports, for all 147 registry keys, an exact match against the frozen
+reference; prints each headline number beside the paper's wording; and confirms
+every figure, table, and builder exists. A non-zero exit means something drifted.
+
+## The computational environment
+
+Results were produced under **R 4.6.0** on macOS (aarch64). The full captured
+session — every package and its version — is in `sessioninfo.txt`, and the
+analysis dependencies with version floors are declared in `DESCRIPTION`. There is
+no `renv.lock`: rather than pin a lockfile that cannot capture the external OSRM
+C++ toolchain anyway (see below), the package documents the exact environment and
+lets you match it.
+
+Provenance for the heavy steps is recorded in `provenance/`: the OSRM engine
+version and graph MD5/SHA-256 (`01_routing_metadata.csv`), the per-file LODES
+hashes (`01_lodes_metadata.csv`), the LP solver settings and the
+`lpSolve`-vs-`shortsimplex` benchmark (`03_*_solver_metadata.csv`,
+`03_bootstrap_metadata.csv`), and the figure/table privacy audits
+(`05_*_privacy_audit.csv`).
+
+## What reproduces exactly, and what does not
+
+::: {.callout-important}
+## The one honest seam: routed travel times depend on the road network
+The LP, the bootstrap, and the decay fit are deterministic given their inputs and
+reproduce **exactly** from the frozen analytic objects — the exhibit PNGs
+regenerate byte-for-byte, and the bootstrap CI is fixed by the seed. But a
+**from-scratch rerun re-routes every trip** on *your* OpenStreetMap extract and
+*your* OSRM build. A different OSM vintage or OSRM version shifts individual travel
+times slightly, so the absolute minute figures (13.43, 5.40, 8.03) can move a
+little. The *structure* — the ~60% index, the robustness to the corridor and to
+scale, the age and regional ordering, the exponential decay — is stable to these
+perturbations. The frozen-graph fingerprints in `provenance/01_routing_metadata.csv`
+document the exact network the paper used.
+:::
+
+In short: reproduce the arithmetic on the frozen inputs and you get the paper's
+numbers to the last digit; re-run the routing on a different road network and you
+get the same findings with slightly different minutes. Both are disclosed here so
+you never have to take a result on faith.
+
+## Privacy, restated
+
+The restricted↔public boundary is enforced in code, not just in policy:
+`assert_no_direct_identifiers()` blocks identifier columns before any aggregation,
+`suppress_small_cells()` blanks any cell with fewer than 10 children,
+`assert_local_osrm()` keeps routing on localhost, and `save_analytic()` confines
+every row-level object to the git-ignored `data/` tree. Only aggregate,
+disclosure-reviewed outputs — the figures, tables, and registries — are released.

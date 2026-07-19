@@ -1,0 +1,71 @@
+# About this guide {.unnumbered}
+
+This is the replication guide for
+
+> **How far do subsidized families travel to child care? Excess commuting in
+> Alabama's child care subsidy system.**
+> JoonHo Lee (2026). arXiv preprint (identifier forthcoming).
+
+The paper asks a transport-geography question of a social-policy system: given
+where subsidized families actually live and where the child-care providers they
+could use actually are, **how much farther do families travel than the minimum
+those locations and licensed capacities could support?** The answer — an excess
+of about eight minutes per one-way trip, **59.80%** of observed travel time — is
+built from statewide administrative records, routed on a real road network, and
+put through a capacity-constrained optimization with bootstrap uncertainty.
+
+This guide accompanies the code that produces every number, figure, and table in
+that paper. It has one job: to let a reader **follow the analysis end to end**,
+and — if they can obtain the data — **reproduce it exactly**.
+
+## What you can do with this package
+
+- **Read the analysis without any data.** Every script is richly annotated, the
+  paper's figures and tables ship in `outputs/`, and every headline number is in
+  `outputs/key_numbers.csv`. You can trace any claim in the paper to the line of
+  code that computes it and the registry entry that records it.
+- **Reproduce it, if you have the data.** The confidential inputs are not
+  shipped (see @sec-data), but a reader who obtains them can run the 19-script
+  pipeline and rebuild the exhibits, which re-assert every plotted value against
+  the shipped registry to a tolerance of 1e-9.
+- **Check it.** `Rscript verification/verify_reproduction.R` confirms the shipped
+  results match a frozen reference and that every mapped number and exhibit is
+  present — using only shipped files, no data required.
+
+::: {.callout-note}
+## Read this guide to reproduce; read the paper to understand
+This guide explains *how the code works and how to run it*. For *why* each design
+choice was made — why supply is constrained by licensed capacity rather than
+enrollment, why strata are solved as independent problems, why the corridor
+anchor is compared in absolute minutes — see the paper and its online supplement.
+:::
+
+## The one hard constraint
+
+The analysis runs on **confidential Alabama Department of Human Resources (DHR)
+administrative records** and a **commercially licensed geocoding product**.
+Neither can be redistributed, so **this package ships no data** — only the code,
+the results, and a guide to obtaining the inputs yourself (@sec-data and
+[`DATA_ACCESS.md`](https://github.com/joonho112/childcare-excess-commuting-replication/blob/main/DATA_ACCESS.md)).
+That is a deliberate boundary, not an oversight: the value here is in the code and
+the results, and in making both transparent enough to check.
+
+## How the guide is organized
+
+| Chapter | What it covers |
+|---|---|
+| @sec-overview | What the paper establishes, in one page |
+| @sec-getting-started | Requirements, repository layout, quick start |
+| @sec-data | What data you need and how to obtain it |
+| @sec-pipeline | The 19-script analytic pipeline, phase by phase |
+| @sec-exhibits | Rebuilding the paper's figures and tables |
+| @sec-methods | The methods in depth: routing, the LP, the bootstrap, decay |
+| @sec-reproducibility | Seeds, verification, environment, and honest limits |
+
+## Authors and license
+
+Written and maintained by **JoonHo Lee**, Assistant Professor, The University of
+Alabama ([jlee296@ua.edu](mailto:jlee296@ua.edu), ORCID
+[0009-0006-4019-8703](https://orcid.org/0009-0006-4019-8703)). The code is
+released under the MIT License; the data are not covered by that license and are
+governed by their original terms.

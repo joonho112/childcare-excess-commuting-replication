@@ -1,0 +1,50 @@
+project:
+  type: book
+  output-dir: _book
+
+book:
+  title: "Excess Commuting in Alabama's Child Care Subsidy System"
+  subtitle: "A Replication Guide — companion to Lee (2026)"
+  author: "JoonHo Lee"
+  date: "2026"
+  search: true
+  page-navigation: true
+  repo-url: https://github.com/joonho112/childcare-excess-commuting-replication
+  repo-subdir: docs
+  repo-actions: [source, issue]
+  sidebar:
+    style: docked
+    collapse-level: 1
+  chapters:
+    - index.qmd
+    - 01-overview.qmd
+    - 02-getting-started.qmd
+    - 03-data-access.qmd
+    - 04-analytic-pipeline.qmd
+    - 05-reproducing-exhibits.qmd
+    - 06-methods.qmd
+    - 07-reproducibility.qmd
+
+bibliography: references.bib
+
+format:
+  html:
+    theme: [cosmo, custom.scss]
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    code-overflow: wrap
+    fig-align: center
+    tbl-cap-location: bottom
+    smooth-scroll: true
+    link-external-newwindow: true
+
+# This is a reading/reproduction guide, not a live computation: the analysis
+# depends on confidential data that is not shipped (see DATA_ACCESS.md), so code
+# chunks are shown but not executed, and the figures are embedded as the shipped
+# static images.
+execute:
+  eval: false
+  echo: true
+  warning: false
+  message: false

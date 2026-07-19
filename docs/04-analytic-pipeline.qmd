@@ -1,0 +1,110 @@
+# The analytic pipeline {#sec-pipeline}
+
+The analysis is a strict linear pipeline of **19 numbered scripts** in `scripts/`,
+grouped into six phases. Each script validates its declared inputs, stops at a
+failed numeric or privacy gate, writes its restricted analytic objects under the
+git-ignored `data/`, and appends its headline numbers to `outputs/key_numbers.csv`.
+The canonical manifest — inputs, outputs, and the exact gate for every step — is
+[`scripts/_run_order.md`](https://github.com/joonho112/childcare-excess-commuting-replication/blob/main/scripts/_run_order.md).
+
+## Running it
+
+Run from the repository root, in a **clean R session**, in numeric order. The
+single global seed is `P03_SEED = 20260715` (defined in `R/fct_commute.R`); the
+only randomized step is the bootstrap (3.5).
+
+```bash
+# with P03_DATA_ROOT set and a local OSRM server running:
+Rscript scripts/01-1_prepare_dyads.R
+Rscript scripts/01-2_prepare_supply.R
+# … through …
+Rscript scripts/06-2_validate_manuscript.R
+```
+
+Every result is written with `overwrite = TRUE`, so a rerun updates each key in
+place. To start the registries from a clean slate (e.g. to detect a key the
+current code no longer produces), run `scripts/00-1_reset_registries.R` first.
+
+::: {.callout-tip}
+The Phase-0 source audit (`00-2`) and the manuscript check (`06-2`) read files
+that are not part of this package — the raw source assets and the manuscript
+draft. Readers cannot re-run those two; their *outputs* ship under `provenance/`
+so you can see what they checked. The reproducible pipeline for a data-holding
+reader is **01-1 → 06-1**.
+:::
+
+## Phase 0 — Source audit
+
+| Step | Script | Does |
+|---|---|---|
+| 0 | `00-2_audit_sources.R` | Structure-only audit of every source asset — dimensions, CRS, PII flags, and file hashes — **without printing any row value**. Writes `provenance/provenance.csv`. |
+
+## Phase 1 — Data build
+
+This phase turns the raw inputs into the analytic objects everything downstream
+uses.
+
+| Step | Script | Produces | Gate |
+|---|---|---|---|
+| 1.1 | `01-1_prepare_dyads.R` | the analytic dyad universe (`01_dyads.rds`) | exactly **38,069** dyads from 41,101; no identifiers survive |
+| 1.2 | `01-2_prepare_supply.R` | participating provider supply + capacity (`01_supply.rds`) | 1,237 providers, 81,055 licensed slots |
+| 1.3 | `01-3_aggregate_demand.R` | child-weighted tract/block-group origins (`01_demand_*.rds`) | 1,373 tract + 3,356 block-group origins |
+| 1.4 | `01-4_route_commutes.R` | observed routes + the origin→provider candidate matrix (`01_observed_commute.rds`, `01_od_candidate.rds`) | localhost-only routing; graph hash pinned; 165 km prefilter clips nothing ≤ 90 min |
+| 1.5 | `01-5_prepare_lodes_master.R` | frozen LODES workplace flows + analytic master (`01_lodes_flows.rds`, `01_analytic_master.rds`) | per-file SHA-256 logged |
+
+The exclusion cascade in Step 1.1 is the paper's Table 1 / OSM Appendix A: from
+41,101 canonical dyads, keep those with complete, finite home *and* provider
+coordinates inside the official 2020 Alabama boundary → **38,069**.
+
+## Phase 2 — Descriptive
+
+| Step | Script | Produces |
+|---|---|---|
+| 2.1 | `02-1_summarize_observed.R` | the observed travel-time distribution (`02_observed_summary.rds`): mean 13.43, median 10.04, p95 33.47, 12.2% within the home tract |
+| 2.2 | `02-2_analyze_bypass.R` | the bypass diagnostic (`02_bypass.rds`): how far past the *nearest* eligible provider each family travels (mean 8.63 min; 55.0% by > 5 min) |
+
+## Phase 3 — Excess commuting
+
+The core of the paper. Step 3.1 computes the constrained minimum; 3.2 turns it
+into the excess index; 3.3–3.4 test the two main threats to it; 3.5 puts a
+confidence interval on it.
+
+| Step | Script | Produces | Key result |
+|---|---|---|---|
+| 3.1 | `03-1_solve_lp_home.R` | the home-anchored transportation LP (`03_lp_home.rds`) | **T_min = 5.40 min** |
+| 3.2 | `03-2_compute_excess_commuting.R` | the excess index and strata (`03_Tex.rds`) | **T_ex = 59.80%**, excess 8.03 min |
+| 3.3 | `03-3_solve_lp_dual_anchor.R` | the work-corridor sensitivity (`03_lp_workplace.rds`) | absolute excess 7.4–8.2 min across tolerances |
+| 3.4 | `03-4_solve_lp_maup.R` | the block-group re-solve (`03_maup.rds`) | index moves only **−0.54 pp** |
+| 3.5 | `03-5_bootstrap_excess_commuting.R` | 1,000-replicate bootstrap (`03_Tex_bootstrap.rds`) | **95% CI 59.18–60.14%** |
+
+@sec-methods explains the linear program, the corridor construction, and the
+bootstrap in detail.
+
+## Phase 4 — Distance decay
+
+| Step | Script | Produces | Key result |
+|---|---|---|---|
+| 4.1 | `04-1_fit_decay.R` | the opportunity-adjusted decay fit (`04_decay_fits.rds`) | exponential, **half-life 6.53 min** |
+| 4.2 | `04-2_compare_export_decay.R` | comparison to imposed catchments + exported weights (`04_decay_comparison.rds`, rows in `decay_params.csv`) | weight 0.20 at 15 min, 0.12 at 20 min |
+
+## Phase 5 — Outputs
+
+| Step | Script | Produces |
+|---|---|---|
+| 5.1 | `05-1_make_figures.R` | analysis figures F1–F7 and an interactive map (regenerated author-side, **not shipped** — superseded by `exhibits/`; the map is git-ignored as it embeds provider coordinates) plus the figure privacy audits (shipped under `provenance/`) |
+| 5.2 | `05-2_make_tables.R` | the publication tables T1–T5 (`.tex`/`.html`/`.csv`) with bootstrap CIs |
+
+The manuscript's final publication artwork (Figures 1–6, the
+graphical abstract, and the OSM figures) is built separately by `exhibits/` —
+see @sec-exhibits.
+
+## Phase 6 — Validation
+
+| Step | Script | Checks |
+|---|---|---|
+| 6.1 | `06-1_validate_synthesis.R` | narrative synthesis claims + concordance with a legacy single-county calculation (agree within 0.25 min; 22 estimates inside their CIs) |
+| 6.2 | `06-2_validate_manuscript.R` | reconciles the manuscript draft to the registry, resolves citations, scans for identifier tokens (author-side; requires the unshipped manuscript source) |
+
+By the end of Phase 6 the pipeline has (re)built `outputs/key_numbers.csv` and
+`outputs/decay_params.csv` from the ground up. @sec-exhibits then turns those into
+the paper's figures and tables.

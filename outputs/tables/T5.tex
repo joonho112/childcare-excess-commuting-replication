@@ -1,0 +1,33 @@
+\begin{table}[t]
+\caption*{
+{\fontsize{20}{25}\selectfont  \textbf{Table 5. Empirical and imposed travel-time decay}\fontsize{9}{11}\selectfont } \\ 
+{\fontsize{14}{17}\selectfont  Opportunity-adjusted revealed-use fits and accessibility assumptions\fontsize{9}{11}\selectfont }
+} 
+\fontsize{9.0pt}{11.0pt}\selectfont
+\begin{tabular*}{1\linewidth}{@{\extracolsep{\fill}}llrrrrrr}
+\toprule
+ &  & \multicolumn{3}{c}{{Half-life, minutes (95\% CI)}} & \multicolumn{3}{c}{{Relative weight}} \\ 
+\cmidrule(lr){3-5} \cmidrule(lr){6-8}
+Stratum/specification & Function & Half-life & Lower & Upper & 10 min & 15 min & 20 min \\ 
+\midrule\addlinespace[2.5pt]
+\multicolumn{8}{>{\raggedright\arraybackslash}m{1\linewidth}}{\parbox{\linewidth}{Empirical exponential}} \\[2.5pt] 
+\midrule\addlinespace[2.5pt]
+Overall & exp(-0.1062 t) & 6.53 & 5.87 & 7.35 & 0.346 & 0.203 & 0.120 \\ 
+Infant (<1) & exp(-0.0899 t) & 7.71 & 6.95 & 8.66 & 0.407 & 0.260 & 0.166 \\ 
+Toddler (1-<3) & exp(-0.0992 t) & 6.99 & 6.26 & 7.91 & 0.371 & 0.226 & 0.137 \\ 
+Preschool (3-<6) & exp(-0.1040 t) & 6.66 & 6.04 & 7.43 & 0.353 & 0.210 & 0.125 \\ 
+School-age (6+) & exp(-0.1237 t) & 5.60 & 4.99 & 6.38 & 0.290 & 0.156 & 0.084 \\ 
+\midrule\addlinespace[2.5pt]
+\multicolumn{8}{>{\raggedright\arraybackslash}m{1\linewidth}}{\parbox{\linewidth}{Imposed comparison}} \\[2.5pt] 
+\midrule\addlinespace[2.5pt]
+P01 Luo-Qi-style step & 1.00 (0-5); 0.68 (5-10); 0.22 (10-15); 0 after 15 & – & – & – & 0.680 & 0.220 & 0.000 \\ 
+Davis beta=4 & exp(-t\textasciicircum{}4/1000) through 20; 0 after 20 & – & – & – & <0.001 & <0.001 & <0.001 \\ 
+Hard 15-minute cutoff & 1 through 15; 0 after 15 & – & – & – & 1.000 & 1.000 & 0.000 \\ 
+\bottomrule
+\end{tabular*}
+\begin{minipage}{\linewidth}
+\vspace{.05em}
+\textbf{Notes:} Empirical fits are Poisson models with an opportunity-exposure offset over 0-90 minutes; coefficient uncertainty is Pearson-overdispersion scaled. The overall exponential is the AIC winner (half-life 6.53 minutes; 5\% threshold 28.21 minutes). Davis follows the technical appendix formula exp(-t\^{}beta/1000), beta=4, with a 20-minute catchment.\\
+\end{minipage}
+\end{table}
+
